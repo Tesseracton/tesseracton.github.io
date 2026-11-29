@@ -1,3 +1,5 @@
+export type NavigationTab = 'home' | 'products' | 'infrastructure-intelligence' | 'ai-trust-fabric' | 'tag' | 'aegis-os' | 'solutions' | 'insights' | 'services' | 'company' | 'contact';
+
 export type AttestationStatus = 'VERIFIED' | 'DRIFT_DETECTED' | 'COMPROMISED' | 'ATTESTING';
 
 export interface HardwareNode {

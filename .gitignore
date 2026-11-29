@@ -1,17 +1,17 @@
 node_modules/
-.next/
-out/
 build/
 dist/
 coverage/
-*.tsbuildinfo
-next-env.d.ts
 .DS_Store
 *.log
-AGENTS.md
-CLAUDE.md
 .env*
 !.env.example
+.aistudio/
 
-# local editor / tooling config
-.claude/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+.design-checks/

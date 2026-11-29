@@ -1,12 +1,15 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // Emit a fully static site into ./out for GitHub Pages.
+  poweredByHeader: false,
   output: 'export',
+  trailingSlash: true,
   images: {
-    // GitHub Pages can't run Next's on-demand image optimizer.
+    // GitHub Pages serves static files without an image optimization server.
     unoptimized: true,
     formats: ['image/avif', 'image/webp'],
+    // Only local assets are allowed; add explicit remotePatterns when needed.
+    remotePatterns: [],
   },
 };
 
