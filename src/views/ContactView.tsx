@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Check
 } from 'lucide-react';
+import { sendWebsiteForm } from '../lib/web3forms';
 
 interface ContactViewProps {
   onOpenPilotModal: () => void;
@@ -21,13 +22,33 @@ export const ContactView: React.FC<ContactViewProps> = ({ onOpenPilotModal }) =>
     description: '',
   });
   const [submitted, setSubmitted] = useState(false);
-  const [ticketId, setTicketId] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  // Honeypot: hidden from people, so any value means an automated submission.
+  const [botcheck, setBotcheck] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const generatedId = `TSS-${Math.floor(100000 + Math.random() * 900000)}`;
-    setTicketId(generatedId);
-    setSubmitted(true);
+    if (sending) return;
+    setError('');
+    if (botcheck) {
+      setSubmitted(true);
+      return;
+    }
+    setSending(true);
+    try {
+      await sendWebsiteForm(`Website inquiry from ${formData.company}`, {
+        name: `${formData.firstName} ${formData.lastName}`.trim(),
+        email: formData.email,
+        company: formData.company,
+        message: formData.description,
+      });
+      setSubmitted(true);
+    } catch {
+      setError('Your inquiry could not be sent. Check your connection and try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -73,7 +94,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onOpenPilotModal }) =>
                 </p>
                 <div className="p-3 bg-inset rounded-card border border-line text-xs font-mono text-success inline-flex items-center gap-2">
                   <span className="w-2 h-2 rounded-md bg-success " />
-                  <span>Ticket Ref: #{ticketId} • Response SLA: &lt; 4 Hours</span>
+                  <span>Response SLA: &lt; 4 Hours</span>
                 </div>
                 <div className="pt-4">
                   <button
@@ -175,12 +196,29 @@ export const ContactView: React.FC<ContactViewProps> = ({ onOpenPilotModal }) =>
                   />
                 </div>
 
+                <input
+                  type="text"
+                  name="botcheck"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  value={botcheck}
+                  onChange={(e) => setBotcheck(e.target.value)}
+                  className="hidden"
+                />
+
+                {error && (
+                  <p role="alert" className="text-sm text-danger">{error}</p>
+                )}
+
                 <div className="pt-2">
                   <button
                     type="submit"
+                    disabled={sending}
+                    aria-busy={sending}
                     className="control control-primary w-full py-4 px-4  font-semibold transition-colors flex items-center justify-center gap-2 group cursor-pointer"
                   >
-                    <span>Submit Inquiry</span>
+                    <span>{sending ? 'Sending…' : 'Submit Inquiry'}</span>
                     <ArrowRight className="w-4 h-4  transition-transform" />
                   </button>
                 </div>

@@ -35,13 +35,18 @@ test('navigation has one pilot CTA and keyboard-accessible disclosures', async (
   await expect(nav.getByRole('link', { name: /^Tesseracton Assurance Grid/ })).toHaveAttribute('aria-current', 'page');
 });
 
-test('pilot dialog contains focus, validates locally, and supports edit/reset/reopen', async ({ page }) => {
+test('pilot dialog contains focus, validates locally, sends, and supports reset/reopen', async ({ page }) => {
+  const sent: Record<string, string>[] = [];
+  await page.route('https://api.web3forms.com/submit', async route => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true }) });
+  });
   await page.goto('/');
   const trigger = page.locator('nav').getByRole('button', { name: 'Request a Pilot', exact: true });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Request Enterprise Pilot' });
   await expect(dialog.getByRole('heading', { name: 'Request Enterprise Pilot' })).toBeFocused();
-  await expect(dialog).toContainText('nothing is sent or saved');
+  await expect(dialog).toContainText('we will follow up by email');
   const slider = dialog.getByRole('slider', { name: 'GPU count' });
   await slider.focus();
   await page.keyboard.press('End');
@@ -55,7 +60,7 @@ test('pilot dialog contains focus, validates locally, and supports edit/reset/re
   await checkbox.focus();
   await page.keyboard.press('Space');
   await expect(checkbox).not.toBeChecked();
-  const review = dialog.getByRole('button', { name: 'Review demo request' });
+  const review = dialog.getByRole('button', { name: 'Submit pilot request' });
   await review.focus();
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: 'Close pilot dialog' })).toBeFocused();
@@ -69,12 +74,10 @@ test('pilot dialog contains focus, validates locally, and supports edit/reset/re
   await email.fill('architect@example.com');
   await dialog.getByLabel('Organization / Cloud Provider (required)').fill('Example Lab');
   await review.click();
-  await expect(dialog.getByRole('heading', { name: 'Demo request ready to review' })).toBeFocused();
-  await expect(dialog).toContainText('No request has been received');
-  await dialog.getByRole('button', { name: 'Edit details' }).click();
-  await expect(email).toHaveValue('architect@example.com');
-  await review.click();
-  await dialog.getByRole('button', { name: 'Start a new demo request' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Pilot request sent' })).toBeFocused();
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ subject: 'Pilot request from Example Lab', email: 'architect@example.com', company: 'Example Lab', cluster: '16x NVIDIA H100 SXM5' });
+  await dialog.getByRole('button', { name: 'Start a new pilot request' }).click();
   await expect(email).toHaveValue('');
   await expect(slider).toHaveValue('64');
   await page.keyboard.press('Escape');
@@ -178,7 +181,7 @@ test('mobile dialogs fit the viewport and footer contains no unsupported status 
   await page.keyboard.press('Escape');
   await page.locator('nav').getByRole('button', { name: 'Pilot', exact: true }).click();
   expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await dialog.getByRole('button', { name: 'Review demo request' }).click();
+  await dialog.getByRole('button', { name: 'Submit pilot request' }).click();
   await expect(dialog.getByLabel('Work Email (required)')).toBeFocused();
 });
 

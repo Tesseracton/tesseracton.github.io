@@ -44,7 +44,7 @@ Hero image prompt: an unbranded enterprise GPU rack on the right of a wide dark 
 
 Design workflow: [Unslop by Damir Sokolovsky](https://heydamir.design/unslop), CC BY 4.0.
 
-The contact and pilot forms retain their original local demonstration behavior. They do not send email or persist submissions; connecting a delivery backend is a separate task.
+The contact form and the pilot request dialog post to [Web3Forms](https://web3forms.com) from the browser through `src/lib/web3forms.ts`. The access key there is a public alias for the receiving inbox, not a secret; to change the recipient, create a new key for that inbox. Tests mock the Web3Forms endpoint and never send real submissions.
 
 ## Verification
 

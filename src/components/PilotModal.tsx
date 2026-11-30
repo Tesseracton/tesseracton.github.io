@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { X, CheckCircle2, Shield, ArrowRight } from 'lucide-react';
+import { sendWebsiteForm } from '../lib/web3forms';
 
 interface PilotModalProps {
   isOpen: boolean;
@@ -21,6 +22,9 @@ function PilotForm({ onClose }: { onClose: () => void }) {
 
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  // Honeypot: hidden from people, so any value means an automated submission.
+  const [botcheck, setBotcheck] = useState('');
   const bodyRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -55,19 +59,38 @@ function PilotForm({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     const form = e.currentTarget as HTMLFormElement;
     if (!form.checkValidity() || !company.trim()) {
       setInvalidFields(Array.from(form.querySelectorAll<HTMLInputElement>('input:invalid')).map(input => input.id).concat(company.trim() ? [] : ['pilot-company']));
-      setError('Enter a valid work email and organization to review this demo request.');
+      setError('Enter a valid work email and organization to send this pilot request.');
       const invalid = form.querySelector<HTMLElement>('input:invalid, select:invalid') || form.querySelector<HTMLElement>('#pilot-company');
       invalid?.focus();
       return;
     }
     setError('');
     setInvalidFields([]);
-    setSubmitted(true);
+    if (botcheck) {
+      setSubmitted(true);
+      return;
+    }
+    setSending(true);
+    try {
+      await sendWebsiteForm(`Pilot request from ${company.trim()}`, {
+        email,
+        company: company.trim(),
+        cluster: `${gpuCount}x ${acceleratorType}`,
+        region,
+        capabilities: capabilities.join(', ') || 'None selected',
+      });
+      setSubmitted(true);
+    } catch {
+      setError('Your pilot request could not be sent. Check your connection and try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -81,7 +104,7 @@ function PilotForm({ onClose }: { onClose: () => void }) {
             </div>
             <div>
               <h3 id="pilot-title" data-dialog-heading tabIndex={-1} className="type-card text-ink">Request Enterprise Pilot</h3>
-              <p id="pilot-description" className="text-sm text-secondary mt-1">Demo only. Review your pilot requirements here; nothing is sent or saved.</p>
+              <p id="pilot-description" className="text-sm text-secondary mt-1">Tell us your pilot requirements and we will follow up by email.</p>
             </div>
           </div>
           <button
@@ -100,9 +123,9 @@ function PilotForm({ onClose }: { onClose: () => void }) {
               <div className="w-16 h-16 rounded-md bg-raised border border-line text-success flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h4 ref={resultRef} tabIndex={-1} className="type-label text-ink">Demo request ready to review</h4>
+              <h4 ref={resultRef} tabIndex={-1} className="type-label text-ink">Pilot request sent</h4>
               <p className="text-sm text-secondary max-w-md mx-auto leading-relaxed">
-                Your requirements are shown below. This is a local preview, not a submitted application. No request has been received by Tesseracton and no follow-up is scheduled.
+                Thank you. Tesseracton has received the requirements below and will reply to your work email.
               </p>
               <div className="p-4 rounded-card bg-surface border border-line text-left font-mono text-sm text-secondary max-w-md mx-auto space-y-1">
                 <div className="break-words">Organization: {company}</div>
@@ -112,8 +135,7 @@ function PilotForm({ onClose }: { onClose: () => void }) {
                 <div>Product Capabilities: <span className="text-success">{capabilities.join(', ') || 'None selected'}</span></div>
               </div>
               <div className="flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={() => setSubmitted(false)} className="control min-h-11 px-4 bg-raised hover:bg-selected">Edit details</button>
-                <button type="button" onClick={startOver} className="control min-h-11 px-4 bg-raised hover:bg-selected">Start a new demo request</button>
+                <button type="button" onClick={startOver} className="control min-h-11 px-4 bg-raised hover:bg-selected">Start a new pilot request</button>
               </div>
               <button
                 onClick={onClose}
@@ -124,7 +146,7 @@ function PilotForm({ onClose }: { onClose: () => void }) {
             </div>
           ) : (
             <form ref={formRef} noValidate onSubmit={handleSubmit} className="space-y-6 text-sm">
-              <p className="text-secondary">Work email and organization are required for this preview. Closing the dialog clears your entries.</p>
+              <p className="text-secondary">Work email and organization are required. Closing the dialog clears your entries.</p>
               {error && <p id="pilot-error" role="alert" className="text-danger border border-line rounded-lg p-3">{error}</p>}
               <fieldset className="space-y-4 min-w-0">
                 <legend className="text-base font-semibold text-ink mb-3">Compute requirements</legend>
@@ -181,7 +203,7 @@ function PilotForm({ onClose }: { onClose: () => void }) {
                   >
                     <option value="EU-Central (Frankfurt)">EU-Central (Frankfurt - Sovereign)</option>
                     <option value="US-East (Virginia - FedRAMP)">US-East (Virginia - FedRAMP)</option>
-                    <option value="UK-London (Healthcare NHS)">UK-London (Healthcare NHS)</option>
+                    <option value="UK-London (Healthcare)">UK-London (Healthcare)</option>
                     <option value="APAC-Tokyo (Financial Cloud)">APAC-Tokyo (Financial Cloud)</option>
                     <option value="On-Premises Bare Metal">On-Premises Air-Gapped Data Center</option>
                   </select>
@@ -252,12 +274,24 @@ function PilotForm({ onClose }: { onClose: () => void }) {
               </div>
 
               </fieldset>
+              <input
+                type="text"
+                name="botcheck"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={botcheck}
+                onChange={(e) => setBotcheck(e.target.value)}
+                className="hidden"
+              />
               <div className="pt-2">
                 <button
                   type="submit"
+                  disabled={sending}
+                  aria-busy={sending}
                   className="control w-full py-3 bg-surface text-ink font-semibold flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Review demo request</span>
+                  <span>{sending ? 'Sending…' : 'Submit pilot request'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

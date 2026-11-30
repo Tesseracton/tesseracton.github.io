@@ -15,7 +15,7 @@ test('primary actions retain readable contrast on every route and in the pilot d
       expect(contrast(colors.text,colors.background),`${path}: ${await control.innerText()}`).toBeGreaterThanOrEqual(4.5);
     }
     await page.locator('nav').getByRole('button',{name:'Request a Pilot',exact:true}).click();
-    const submit=page.getByRole('dialog').getByRole('button',{name:'Review demo request'});
+    const submit=page.getByRole('dialog').getByRole('button',{name:'Submit pilot request'});
     const colors=await submit.evaluate(e=>({text:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
     expect(contrast(colors.text,colors.background)).toBeGreaterThanOrEqual(4.5);
     await page.keyboard.press('Escape');
