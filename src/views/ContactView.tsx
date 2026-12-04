@@ -60,7 +60,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onOpenPilotModal }) =>
         </div>
 
         {/* Engineering Inquiry Form */}
-        <div id="inquiry-form" className="max-w-2xl mx-auto my-8">
+        <div id="inquiry-form" data-clarity-mask="true" className="max-w-2xl mx-auto my-8">
           <div className="rounded-card bg-surface border border-line p-6 sm:p-10  relative">
             {submitted ? (
               <div className="text-center py-12 space-y-4">
