@@ -25,6 +25,16 @@ Deploy the generated `out/` folder to GitHub Pages. Directory index pages suppor
 
 Pull requests build without deploying. Pushes to `main` build and publish through the existing Pages workflow. Merge `pages-integration`, which preserves both repositories' histories, instead of the unrelated `website-update` branch.
 
+### Analytics
+
+GA4 uses measurement ID `G-PHM2NY375K`. The tag loads after visitors accept analytics cookies on the configured production origin. Visitors can withdraw consent through **Cookie settings** in the footer. Page views count pathname changes and omit query strings and fragments.
+
+In the GA4 web stream for this ID, turn off **Enhanced measurement** so that page views come from the site's explicit tracking and optional interaction tracking stays off. At minimum, disable **Page changes based on browser history events** in the stream's Page views settings to prevent duplicate page views.
+
+Microsoft Clarity project `znen3s3nof` uses the same production-only cookie controls. The expanded consent prompt asks visitors who previously accepted GA4 alone to make a new choice. Previous rejections still apply. The contact and pilot form areas, including their confirmation messages, are explicitly masked. Withdrawing consent reloads the current page so Clarity cannot continue in cookieless mode.
+
+In the Clarity project's **Settings → Setup**, turn off default cookie placement so cookies require the site's Consent V2 signal. The site grants analytics storage after acceptance and keeps advertising storage denied.
+
 ## Structure and images
 
 - `src/app`: static route pages, per-route metadata, shared layout, sitemap, robots, and generated social image.

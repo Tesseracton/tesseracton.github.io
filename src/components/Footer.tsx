@@ -3,7 +3,7 @@ import Link from 'next/link';
 import React from 'react';
 import { products } from '../data/products';
 
-export const Footer = () => {
+export const Footer = ({ privacyControls }: { privacyControls?: React.ReactNode }) => {
   return (
     <footer className="site-footer phase-one text-muted text-sm">
       <div className="page-container">
@@ -107,6 +107,7 @@ export const Footer = () => {
           <div>
             &copy; 2026 Tesseracton Inc. All rights reserved.
           </div>
+          {privacyControls}
 
         </div>
 

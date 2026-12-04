@@ -18,7 +18,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
       </head>
       <body className="bg-canvas text-ink antialiased selection:bg-action selection:text-ink overflow-x-hidden font-sans">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell analyticsOrigin={process.env.NODE_ENV === 'production' ? siteUrl.origin : undefined}>
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

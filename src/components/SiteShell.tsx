@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { usePathname, useRouter } from 'next/navigation';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { AnalyticsConsent } from './AnalyticsConsent';
 import { PilotModal } from './PilotModal';
 import { EvidenceProofModal } from './EvidenceProofModal';
 import { routes } from '../lib/routes';
@@ -21,7 +22,7 @@ export function useSiteActions() {
   return actions;
 }
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({ children, analyticsOrigin }: { children: ReactNode; analyticsOrigin?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isPilotModalOpen, setIsPilotModalOpen] = useState(false);
@@ -46,7 +47,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link">Skip to content</a>
         <Navbar key={pathname} activeTab={activeTab} onOpenPilotModal={() => setIsPilotModalOpen(true)} />
         <main id="main-content" tabIndex={-1}>{children}</main>
-        <Footer />
+        <Footer privacyControls={analyticsOrigin && <AnalyticsConsent productionOrigin={analyticsOrigin} />} />
         <PilotModal isOpen={isPilotModalOpen} onClose={() => setIsPilotModalOpen(false)} />
         <EvidenceProofModal node={selectedProofNode} onClose={() => setSelectedProofNode(null)} />
       </div>

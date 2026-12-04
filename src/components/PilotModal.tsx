@@ -117,7 +117,7 @@ function PilotForm({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Content Body */}
-        <div ref={bodyRef} className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+        <div ref={bodyRef} data-clarity-mask="true" className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           {submitted ? (
             <div className="py-8 text-center space-y-4">
               <div className="w-16 h-16 rounded-md bg-raised border border-line text-success flex items-center justify-center mx-auto">
