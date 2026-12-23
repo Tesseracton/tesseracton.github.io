@@ -1,3 +1,5 @@
+import { products } from '../data/products';
+import { companyDescription } from '../data/company';
 import Link from 'next/link';
 import React from 'react';
 import {
@@ -21,22 +23,14 @@ export const CompanyView: React.FC<CompanyViewProps> = ({ onOpenPilotModal }) =>
     },
     {
       icon: ShieldCheck,
-      title: 'Continuous Proof Over Paper Audits',
-      desc: 'Static compliance checklists expire the moment compute reboots. We replace manual audits with sub-millisecond, cryptographically signed hardware receipts.'
+      title: 'Evidence Between Audits',
+      desc: 'Hardware measurements can help operators investigate changes between audits and give reviewers evidence to examine alongside policy and process records.'
     },
     {
       icon: Lock,
       title: 'Sovereign AI Independence',
-      desc: 'Regulated enterprises, national laboratories, and defense entities must verify exactly where foundation model weights execute, guaranteeing zero unauthorized data egress.'
+      desc: 'Operators should be able to verify where AI workloads run and assess whether access follows their policies.'
     }
-  ];
-
-  const standards = [
-    'IETF RATS (RFC 9334)',
-    'TCG TPM 2.0 Specification',
-    'Confidential Computing Consortium',
-    'NIST SP 800-53 High',
-    'EU AI Act Art. 15 Assurance'
   ];
 
   return (
@@ -56,15 +50,10 @@ export const CompanyView: React.FC<CompanyViewProps> = ({ onOpenPilotModal }) =>
             </span>
           </div>
 
-          <h1 className="type-display text-ink">
-            Provable Trust for the{' '}
-            <span className="text-ink text-ink">
-              Foundation Model Era
-            </span>
-          </h1>
+          <h1 className="type-display text-ink">About Tesseracton</h1>
 
           <p className="text-base sm:text-lg text-secondary leading-relaxed">
-            Tesseracton develops hardware-rooted attestation gateways and sovereign operating runtimes for confidential AI compute. We eliminate reliance on cloud provider trust by making infrastructure integrity mathematically verifiable.
+            {companyDescription}
           </p>
         </div>
 
@@ -103,19 +92,22 @@ export const CompanyView: React.FC<CompanyViewProps> = ({ onOpenPilotModal }) =>
           </div>
         </div>
 
-        {/* Standards Alignment Bar */}
-        <div className="p-8 rounded-card bg-surface border border-line text-center space-y-6 mb-16">
-          <span className="text-xs font-mono  text-muted  font-semibold block">
-            CRYPTOGRAPHIC & REGULATORY STANDARDS
-          </span>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {standards.map((std, idx) => (
-              <span key={idx} className="px-4 py-2 rounded-lg bg-inset border border-line text-xs font-mono text-secondary">
-                {std}
-              </span>
+        <section className="mb-16 space-y-6">
+          <h2 className="type-section">What we build</h2>
+          <dl className="grid md:grid-cols-2 gap-6">
+            {products.map(product => (
+              <div key={product.id} className="border-t border-line pt-5 space-y-2">
+                <dt className="type-card"><Link className="hover:text-accent" href={product.href}>{product.name} ↗</Link></dt>
+                <dd className="text-secondary">{product.description}</dd>
+                <dd className="text-sm text-muted">{product.status}</dd>
+              </div>
             ))}
+          </dl>
+          <div className="flex flex-wrap gap-6 text-accent">
+            <Link href="/insights/glossary">AI infrastructure glossary</Link>
+            <Link href="/insights/infrastructure-assurance">Compare assurance, monitoring and audits</Link>
           </div>
-        </div>
+        </section>
 
         {/* Clean CTA */}
         <div className="p-8 sm:p-10 rounded-card bg-surface    border border-line flex flex-col sm:flex-row items-center justify-between gap-6 ">

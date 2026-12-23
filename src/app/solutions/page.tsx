@@ -1,3 +1,4 @@
+import { StructuredData } from '../../components/StructuredData';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { pageMetadata } from '../../lib/seo';
@@ -39,9 +40,11 @@ const audiences = [
 
 export default function Page() {
   return <>
+    <StructuredData page="solutions" />
+
     <div className="product-masthead"><div className="page-container product-masthead-inner"><span>Solutions</span><Link href="/contact" className="control">Contact Sales</Link></div></div>
     <section className="page-container product-hero">
-      <div className="product-hero-copy"><span className="eyebrow">Solutions</span><h1 className="type-display">Trust that works across the AI supply chain.</h1><p>Designed for organisations that export, operate, finance, govern or rely on advanced computing infrastructure.</p></div>
+      <div className="product-hero-copy"><span className="eyebrow">Solutions</span><h1 className="type-display">Assurance for the AI supply chain.</h1><p>Designed for organisations that export, operate, finance, govern or rely on advanced computing infrastructure.</p></div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 my-10">
         {audiences.map(audience => <article key={audience.title} className="border-t border-line pt-6 flex flex-col gap-4">
           <h2 className="type-card text-ink">{audience.title}</h2>

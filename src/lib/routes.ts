@@ -8,6 +8,8 @@ export const routes: Record<NavigationTab, string> = {
   tag: '/tag',
   'aegis-os': '/aegis-os',
   solutions: '/solutions',
+  glossary: '/insights/glossary',
+  comparison: '/insights/infrastructure-assurance',
   insights: '/insights',
   services: '/services',
   company: '/company',

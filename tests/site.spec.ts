@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const paths = ['/', '/tag', '/aegis-os', '/services', '/company', '/contact', '/infrastructure-intelligence', '/ai-trust-fabric'];
+const paths = ['/', '/products', '/solutions', '/insights', '/insights/glossary', '/insights/infrastructure-assurance', '/tag', '/aegis-os', '/services', '/company', '/contact', '/infrastructure-intelligence', '/ai-trust-fabric'];
 
 for (const path of paths) {
   test(`${path} renders its content and SEO without JavaScript`, async ({ browser, request }) => {
@@ -12,11 +12,11 @@ for (const path of paths) {
     await expect(page.locator('main h1')).toBeVisible();
     await expect(page).toHaveTitle(/Tesseracton/);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(new URL(canonical!).pathname).toBe(path);
+    expect(new URL(canonical!).pathname).toBe(path === '/' ? '/' : path + '/');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S.{40,}/);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical!);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
-    await expect(page.locator('footer a[href="/tag"]')).toBeVisible();
+    await expect(page.locator('footer a[href="/tag/"]')).toBeVisible();
     await context.close();
   });
 

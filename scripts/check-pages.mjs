@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const root = resolve('out');
-const routes = ['/', '/products/', '/solutions/', '/services/', '/insights/', '/company/', '/contact/', '/tag/', '/aegis-os/', '/infrastructure-intelligence/', '/ai-trust-fabric/'];
+const routes = ['/', '/products/', '/solutions/', '/services/', '/insights/', '/insights/glossary/', '/insights/infrastructure-assurance/', '/company/', '/contact/', '/tag/', '/aegis-os/', '/infrastructure-intelligence/', '/ai-trust-fabric/'];
+const articlePaths = [];
+for (const entry of await readdir(resolve(root, 'insights'), { withFileTypes: true })) {
+  const path = '/insights/' + entry.name + '/';
+  if (entry.isDirectory() && !routes.includes(path) && !entry.name.startsWith('_')) articlePaths.push(path);
+}
+routes.push(...articlePaths);
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   try {
@@ -106,11 +112,118 @@ async function checkAnalytics(browser) {
   }
 }
 
+async function checkCrawlability(browser) {
+  const site = 'https://tesseracton.com';
+  const robots = await readFile(resolve(root, 'robots.txt'), 'utf8');
+  assert.ok(robots.includes('Sitemap: ' + site + '/sitemap.xml'));
+  for (const agent of ['*', 'OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot']) {
+    assert.ok(robots.split(/\r?\n\r?\n/).some(group =>
+      group.includes('User-Agent: ' + agent) && group.includes('Allow: /') && !group.includes('Disallow:')));
+  }
+  const xml = await readFile(resolve(root, 'sitemap.xml'), 'utf8');
+  assert.deepEqual([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]).sort(), routes.map(r => site + r).sort());
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.route('https://**/*', route => route.abort());
+  const titles = new Set();
+  const descriptions = new Set();
+  const ids = new Map();
+  const links = [];
+  const reachable = new Set(['/']);
+  for (const route of routes) {
+    await page.goto(origin + route);
+    const url = site + route;
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), url);
+    assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), url);
+    assert.equal(await page.locator('meta[name=robots][content*="noindex" i], meta[name=robots][content*="nofollow" i]').count(), 0);
+    const title = await page.title();
+    assert.equal(title.split('Tesseracton').length, 2, route);
+    titles.add(title);
+    for (const name of ['description', 'keywords']) {
+      const value = await page.locator('meta[name=' + name + ']').getAttribute('content');
+      assert.ok(value?.trim(), route);
+      if (name === 'description') descriptions.add(value);
+    }
+    assert.ok(await page.locator('main h1').isVisible(), route);
+    assert.ok((await page.locator('main').innerText()).length > 150, route);
+    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+    const node = type => graph.find(item => item['@type'] === type);
+    assert.equal(node('Organization').url, site + '/');
+    if (route === '/insights/') {
+      assert.equal(await page.locator('main h1').textContent(), 'AI Infrastructure Insights');
+      const sections = ['Research & Articles', 'Regulatory Intelligence', 'Infrastructure Guides'];
+      assert.equal(await page.locator('main section > h2:visible').count(), 3);
+      assert.equal(await page.locator('main section[aria-labelledby="guides"] a.glass-card').count(), 2);
+      assert.deepEqual(await page.locator('main section > h2').allTextContents(), sections);
+      assert.equal(await page.locator('main section[aria-labelledby="regulatory"] a[href^="https:"]').count(), 4);
+      const cards = page.locator('main section[aria-labelledby="research"] article a');
+      assert.deepEqual((await cards.evaluateAll(nodes => nodes.map(n => n.pathname))).sort(), [...articlePaths].sort());
+    }
+    if (articlePaths.includes(route)) {
+      assert.equal(node('Article').url, url);
+      assert.equal(node('Article').headline, await page.locator('main h1').textContent());
+      assert.equal(node('Article').datePublished, await page.locator('main time').first().getAttribute('datetime'));
+    }
+    if (route === '/company/') assert.equal(node('AboutPage').mainEntity['@id'], node('Organization')['@id']);
+    if (route.startsWith('/insights/')) {
+      assert.equal(node('BreadcrumbList').itemListElement[1].item, site + '/insights/');
+    }
+    if (route === '/insights/glossary/') {
+      const terms = node('DefinedTermSet').hasDefinedTerm;
+      assert.equal(terms.length, await page.locator('main dt').count());
+      for (const term of terms) {
+        const entry = page.locator(new URL(term['@id']).hash);
+        assert.equal(await entry.locator('dt').textContent(), term.name);
+        assert.equal(await entry.locator('dd').textContent(), term.description);
+      }
+    }
+    if (route === '/insights/infrastructure-assurance/') {
+      assert.deepEqual(node('WebPage').mainEntity.itemListElement.map(item => item.name),
+        await page.locator('main .glass-card h2').allTextContents());
+    }
+    if (route !== '/') assert.equal(node('BreadcrumbList').itemListElement.at(-1).item, url);
+    if (['/aegis-os/', '/tag/', '/infrastructure-intelligence/', '/ai-trust-fabric/'].includes(route)) {
+      assert.equal(node('Product').url, url);
+    }
+    if (route === '/aegis-os/') assert.equal(await page.locator('noscript details').count(), 4);
+    ids.set(route, await page.locator('[id]').evaluateAll(nodes => nodes.map(n => n.id)));
+    for (const href of await page.locator('a[href]').evaluateAll(nodes => nodes.map(n => n.href))) {
+      const target = new URL(href);
+      if ([origin, site].includes(target.origin)) links.push({ route, target });
+    }
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      if (route === '/insights/') {
+        const columns = await page.locator('main section > .grid').evaluateAll(grids =>
+          grids.map(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length));
+        assert.deepEqual(columns, Array(3).fill(width >= 768 ? 2 : 1));
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route + ' ' + width);
+      if (route.startsWith('/insights/') || route === '/company/') {
+        assert.ok(await page.locator('main h1, main h2, main dt, main dd').evaluateAll(nodes =>
+          nodes.every(n => n.scrollWidth <= n.clientWidth + 1)), route + ' clipped content at ' + width);
+      }
+    }
+  }
+  for (const { route, target } of links) {
+    assert.ok(ids.has(target.pathname), route + ' -> ' + target);
+    if (target.hash) assert.ok(ids.get(target.pathname).includes(decodeURIComponent(target.hash.slice(1))), route + ' -> ' + target);
+  }
+  for (const source of reachable) {
+    for (const { route, target } of links) if (source === route) reachable.add(target.pathname);
+  }
+  assert.equal(reachable.size, routes.length);
+  assert.equal(titles.size, routes.length);
+  assert.equal(descriptions.size, routes.length);
+  await page.close();
+  console.log('JavaScript-disabled crawl passed for ' + routes.length + ' pages and ' + links.length + ' internal links.');
+}
+
 let browser;
 try {
   assert.equal((await readFile(resolve(root, 'CNAME'), 'utf8')).trim(), 'tesseracton.com');
   await stat(resolve(root, '.nojekyll'));
   browser = await chromium.launch();
+  await checkCrawlability(browser);
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

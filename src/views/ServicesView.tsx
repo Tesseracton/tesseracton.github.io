@@ -133,12 +133,7 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ onOpenPilotModal }) 
             </span>
           </div>
 
-          <h1 className="type-display text-ink">
-            Specialized Engineering for{' '}
-            <span className="text-ink text-ink">
-              High-Assurance Infrastructure
-            </span>
-          </h1>
+          <h1 className="type-display text-ink">AI infrastructure engineering services</h1>
 
           <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-8">
           <p className="text-base sm:text-lg text-secondary max-w-2xl leading-relaxed flex-1">

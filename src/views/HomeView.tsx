@@ -9,7 +9,7 @@ export function HomeView({ onOpenPilotModal }: { onOpenPilotModal: () => void })
       <div className="page-container">
         <div className="portfolio-hero-copy">
           <span className="eyebrow">Independent AI compute assurance</span>
-          <h1>Trust the silicon. Control the compute. <em>Prove the compliance.</em></h1>
+          <h1>AI infrastructure assurance for <em>regulated compute.</em></h1>
           <p>Independent assurance for export-controlled GPUs, sovereign AI infrastructure and regulated AI workloads. Go beyond asset tracking to evidence-led governance of where compute operates, who can use it and what it is authorised to do.</p>
           <div className="hero-actions">
             <Link href="/contact#inquiry-form" className="control control-primary">Request a Briefing <ArrowRight size={16} /></Link>
@@ -50,7 +50,7 @@ export function HomeView({ onOpenPilotModal }: { onOpenPilotModal: () => void })
         <span className="eyebrow mb-6">The Tesseracton platform</span>
         <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 lg:gap-16 items-start">
           <h2 id="architecture-title" className="type-section">One trust layer.<br />From silicon to execution.</h2>
-          <div><p className="mt-0!">Tesseraction brings manufacturer evidence, infrastructure observations and operator-defined policy together. Its modular architecture is designed to turn verified facts into governed decisions and evidence that authorised parties can review independently.</p><div className="hero-actions"><Link href="/products" className="control control-primary">Explore Platform <ArrowRight size={16} aria-hidden="true" /></Link></div></div>
+          <div><p className="mt-0!">Tesseracton brings manufacturer evidence, infrastructure observations and operator-defined policy together. Its modular architecture is designed to turn verified facts into governed decisions and evidence that authorised parties can review independently.</p><div className="hero-actions"><Link href="/products" className="control control-primary">Explore Platform <ArrowRight size={16} aria-hidden="true" /></Link></div></div>
         </div>
       </div>
       <ol className="architecture-rail lg:grid-cols-5">{[

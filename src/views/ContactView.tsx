@@ -47,12 +47,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onOpenPilotModal }) =>
             </span>
           </div>
 
-          <h1 className="type-display text-ink">
-            Connect with Our{' '}
-            <span className="text-ink text-ink">
-              Experts
-            </span>
-          </h1>
+          <h1 className="type-display text-ink">Contact Tesseracton</h1>
 
           <p className="text-base text-secondary leading-relaxed">
             Whether evaluating TAG for continuous compliance or deploying Aegis AI OS on sovereign GPU clusters, our cryptographic solutions team is ready to assist.
@@ -95,6 +90,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onOpenPilotModal }) =>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                <noscript>Enable JavaScript to send an inquiry.</noscript>
                 <div className="border-b border-line pb-4 mb-4">
                   <h3 className="type-card text-ink">Inquiry Form</h3>
                   <p className="text-sm text-muted">Fill in the specifications below for a direct technical consultation.</p>

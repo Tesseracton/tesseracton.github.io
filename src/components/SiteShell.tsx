@@ -28,7 +28,7 @@ export function SiteShell({ children, analyticsOrigin }: { children: ReactNode; 
   const [isPilotModalOpen, setIsPilotModalOpen] = useState(false);
   const [selectedProofNode, setSelectedProofNode] = useState<HardwareNode | null>(null);
   const normalizedPathname = pathname.replace(/\/$/, '') || '/';
-  const activeTab = (Object.keys(routes) as NavigationTab[]).find(tab => routes[tab] === normalizedPathname);
+  const activeTab = normalizedPathname.startsWith('/insights/') ? 'insights' : (Object.keys(routes) as NavigationTab[]).find(tab => routes[tab] === normalizedPathname);
 
   useEffect(() => {
     // Hashes are never sent to the server. Upgrade old shared links after hydration.

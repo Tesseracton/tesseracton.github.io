@@ -1,3 +1,4 @@
+import { companyDescription } from '../data/company';
 import { BrandMark } from './BrandMark';
 import Link from 'next/link';
 import React from 'react';
@@ -18,7 +19,7 @@ export const Footer = ({ privacyControls }: { privacyControls?: React.ReactNode 
           <BrandMark /><span className="brand-name">Tesseracton</span>
             </Link>
             <p className="text-muted text-sm max-w-sm leading-relaxed">
-              AI infrastructure operations, asset intelligence, hardware assurance, and AI execution governance. Four independent products designed to work together.
+              {companyDescription}
             </p>
 
           </div>
@@ -36,7 +37,7 @@ export const Footer = ({ privacyControls }: { privacyControls?: React.ReactNode 
           {/* Solutions & Services Col */}
           <div className="space-y-3">
             <h4 className="type-label text-ink">
-              Solutions & Services
+              <Link href="/solutions" className="hover:text-ink">Solutions</Link> &amp; Services
             </h4>
             <ul className="space-y-2 text-sm">
               <li>

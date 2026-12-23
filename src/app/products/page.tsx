@@ -1,3 +1,4 @@
+import { StructuredData } from '../../components/StructuredData';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { portfolioProducts } from '../../data/portfolio';
@@ -7,10 +8,12 @@ export const metadata = pageMetadata('products');
 
 export default function Page() {
   return <>
+    <StructuredData page="products" />
+
     <div className="product-masthead"><div className="page-container product-masthead-inner"><span>Products</span><Link href="/contact" className="control">Contact Sales</Link></div></div>
     <section className="page-container product-hero">
       <div className="product-hero-grid">
-        <div className="product-hero-copy"><span className="eyebrow">Product portfolio</span><h1 className="type-display">Built for the entire AI compute lifecycle.</h1></div>
+        <div className="product-hero-copy"><span className="eyebrow">Product portfolio</span><h1 className="type-display">Products for the AI compute lifecycle.</h1></div>
         <p className="text-secondary text-lg">Four platform disciplines and ten specialised TAG product programmes. Start with infrastructure assurance, then extend to authorisation, private evidence, sovereign federation and commercial accountability.</p>
       </div>
     </section>

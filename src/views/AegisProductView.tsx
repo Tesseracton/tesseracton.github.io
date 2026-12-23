@@ -133,12 +133,7 @@ export const AegisProductView: React.FC<AegisProductViewProps> = ({
                 </span>
               </div>
 
-              <h1 className="type-display text-ink">
-                One Common Core OS.{' '}
-                <span className="text-ink text-ink">
-                  Adaptive Deployment Across Any Scale.
-                </span>
-              </h1>
+              <h1 className="type-display text-ink">Aegis AI OS for immutable AI infrastructure</h1>
 
               <p className="text-base sm:text-lg text-secondary max-w-2xl leading-relaxed">
                 Aegis AI OS provides <strong className="text-ink">one common core OS architecture</strong> with adaptive deployment profiles. It scales seamlessly across five distinct footprints without forcing a bloated single image onto every machine, backed by hardware-anchored, evidence-first assurance.
@@ -280,6 +275,15 @@ export const AegisProductView: React.FC<AegisProductViewProps> = ({
         </div>
 
         {/* ========================================================================= */}
+        <noscript>
+          {deploymentProfiles.slice(1).map(profile => (
+            <details key={profile.id} className="my-4">
+              <summary>{profile.name} Profile</summary>
+              <p>{profile.description}</p>
+              <ul>{profile.specs.map(spec => <li key={spec}>{spec}</li>)}</ul>
+            </details>
+          ))}
+        </noscript>
         {/* NEW SECTION 2: SECURE-BY-DEFAULT & EVIDENCE-FIRST ASSURANCE */}
         {/* ========================================================================= */}
         <div className="my-16 p-8 sm:p-10 rounded-card bg-surface    border border-line  relative">

@@ -33,16 +33,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Main Headline */}
-            <h1 className="type-display text-ink">
-              Prove your regulated compute is where it should be,{' '}
-              <span className="text-ink text-ink">
-                running as approved.
-              </span>
-            </h1>
+            <h1 className="type-display text-ink">Tesseracton Assurance Grid (TAG) for regulated compute</h1>
 
             {/* Subtitle / Paragraph */}
             <p className="text-base sm:text-lg text-secondary max-w-2xl leading-relaxed font-normal">
-              Tesseracton continuously verifies compute location, hardware identity,
+              TAG continuously verifies compute location, hardware identity,
               configuration and policy state, creating tamper-evident evidence for
               operators and regulators.
             </p>
